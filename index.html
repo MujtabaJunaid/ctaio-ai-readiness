@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Readiness Scorecard for CTOs | CTAIO Labs</title>
+<meta name="description" content="Ten questions, two minutes. Find out how ready your engineering org is for AI coding agents, and get three next steps based on your weakest areas.">
+<meta property="og:title" content="AI Readiness Scorecard for CTOs">
+<meta property="og:description" content="Ten questions, two minutes. See how ready your engineering org is for AI coding agents.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,900&family=Public+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  /* Colours and type taken from ctaio.dev's homepage */
+  :root{
+    --bg:#0f0f1a; --hero:#15152a; --card:#1a1a30; --line:rgba(255,255,255,.1);
+    --text:#fff; --muted:rgba(255,255,255,.7); --amber:#f59e0b; --amber-dark:#d97706;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--hero);color:var(--text);font-family:"Public Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;line-height:1.55}
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:1152px;margin:0 auto;padding:0 24px}
+
+  /* Header, same layout as the homepage */
+  header{background:var(--bg);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+  header .wrap{height:65px;display:flex;align-items:center;justify-content:space-between}
+  .logo{font-family:Fraunces,Georgia,serif;font-weight:900;font-size:30px;letter-spacing:-1px}
+  .logo b{color:var(--amber)}
+  nav{display:flex;align-items:center;gap:24px}
+  nav a{color:var(--muted);font-size:17px;font-weight:600}
+  nav a:hover{color:#fff}
+  nav a.active{color:var(--amber);box-shadow:inset 0 -2px 0 var(--amber);padding:21px 0}
+  .btn{display:inline-block;background:var(--amber);color:#fff;font-weight:700;font-size:15px;padding:12px 20px;border-radius:6px;border:0;cursor:pointer;font-family:inherit}
+  .btn:hover{background:var(--amber-dark)}
+  .btn.ghost{background:transparent;color:var(--muted);border:1px solid var(--line)}
+  .btn.ghost:hover{color:#fff;border-color:rgba(255,255,255,.3)}
+
+  /* Hero */
+  .hero{padding:56px 0 40px;display:grid;grid-template-columns:1fr 1.05fr;gap:48px;align-items:start}
+  .eyebrow{color:var(--amber);font-size:13px;letter-spacing:1.3px;text-transform:uppercase;font-weight:600;margin-bottom:14px}
+  h1{font-family:Fraunces,Georgia,serif;font-weight:900;font-size:40px;line-height:1.15;margin-bottom:18px}
+  h1 span{color:var(--amber)}
+  .lead{color:var(--muted);font-size:18px;margin-bottom:22px}
+  .facts{list-style:none;color:var(--muted);font-size:15px}
+  .facts li{padding:6px 0 6px 22px;position:relative}
+  .facts li:before{content:"";position:absolute;left:0;top:14px;width:8px;height:8px;border-radius:2px;background:var(--amber)}
+
+  /* Quiz card, styled like the homepage's tabbed card */
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  .bar{height:4px;background:rgba(255,255,255,.08)}
+  .bar i{display:block;height:100%;width:0;background:var(--amber);transition:width .25s}
+  .body{padding:28px}
+  .step{color:var(--muted);font-size:13px;letter-spacing:1px;text-transform:uppercase;margin-bottom:8px}
+  .step b{color:var(--amber)}
+  .q{font-family:Fraunces,Georgia,serif;font-weight:700;font-size:22px;line-height:1.3;margin-bottom:20px}
+  .opts{display:grid;gap:10px}
+  .opt{text-align:left;background:transparent;border:1px solid var(--line);color:#fff;border-radius:8px;padding:14px 16px;font:inherit;font-size:15px;cursor:pointer;transition:border-color .15s,background .15s}
+  .opt:hover,.opt:focus-visible{border-color:var(--amber);outline:none}
+  .opt.picked{border-color:var(--amber);background:rgba(245,158,11,.1)}
+  .row{display:flex;justify-content:space-between;align-items:center;margin-top:20px}
+  .link{background:none;border:0;color:var(--muted);font:inherit;font-size:14px;cursor:pointer}
+  .link:hover{color:#fff}
+  .link:disabled{visibility:hidden}
+  .hint{color:var(--muted);font-size:13px}
+
+  /* Result */
+  .score{display:flex;align-items:baseline;gap:10px;margin-bottom:6px}
+  .score strong{font-family:Fraunces,Georgia,serif;font-size:56px;line-height:1;color:var(--amber)}
+  .score span{color:var(--muted)}
+  .tier{font-family:Fraunces,Georgia,serif;font-weight:700;font-size:24px;margin-bottom:8px}
+  .meter{display:grid;gap:10px;margin:22px 0}
+  .meter div{display:grid;grid-template-columns:150px 1fr 36px;gap:12px;align-items:center;font-size:14px;color:var(--muted)}
+  .meter em{display:block;height:8px;border-radius:4px;background:rgba(255,255,255,.08);overflow:hidden}
+  .meter em i{display:block;height:100%;background:var(--amber)}
+  h3{font-size:15px;margin:6px 0 10px}
+  ol.next{padding-left:20px;color:var(--muted);font-size:15px}
+  ol.next li{margin-bottom:8px}
+  ol.next b{color:#fff}
+  .cta{border-top:1px solid var(--line);margin-top:22px;padding-top:20px;display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+  .small{color:var(--muted);font-size:13px;width:100%}
+
+  @media (hover:none){.hint{display:none}}
+  footer{border-top:1px solid var(--line);margin-top:24px;padding:22px 0;color:var(--muted);font-size:13px}
+
+  @media (max-width:860px){
+    .hero{grid-template-columns:1fr;gap:28px;padding-top:32px}
+    h1{font-size:32px}
+    nav a:not(.active):not(.btn){display:none}
+    .meter div{grid-template-columns:110px 1fr 32px}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <a class="logo" href="https://ctaio.dev" aria-label="ctaio.dev home">ct<b>ai</b>o</a>
+    <nav aria-label="Main">
+      <a href="https://ctaio.dev/newsletter/">Newsletter</a>
+      <a href="https://ctaio.dev/jobs/">Jobs</a>
+      <a href="https://ctaio.dev/labs/">Labs</a>
+      <a class="active" href="#" aria-current="page">AI Readiness</a>
+      <a class="btn" href="https://ctaio.dev/newsletter/">Subscribe free</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <div>
+      <p class="eyebrow">CTAIO Labs · Scorecard</p>
+      <h1>Is your engineering org <span>ready</span> for AI agents?</h1>
+      <p class="lead">Ten questions, about two minutes. You get a score, a breakdown by area, and three next steps based on where you are weakest.</p>
+      <ul class="facts">
+        <li>Covers strategy, tooling, code quality, security, skills and measurement</li>
+        <li>No sign-up needed. Nothing you answer leaves your browser</li>
+        <li>Answer for how your team works today, not the plan</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <div class="bar"><i id="bar"></i></div>
+      <div class="body" id="app"></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">A CTAIO Labs prototype. Scores are a self check, not a benchmark.</div>
+</footer>
+
+<script>
+// Each question belongs to one area. Answers score 0 to 3.
+const QUESTIONS = [
+  {area:"Strategy", q:"Who owns AI adoption in engineering?", a:["Nobody yet","Individual engineers try things","A named lead with a loose plan","An owner with goals, budget and a review cadence"]},
+  {area:"Strategy", q:"Do you know which work AI agents should take on first?", a:["Not really","We have ideas","We picked a few areas to pilot","We have a ranked list with expected gains"]},
+  {area:"Tooling", q:"How do engineers get access to coding agents like Claude Code or Cursor?", a:["They don't, or use personal accounts","Some have seats, ad hoc","Company seats for most of the team","Managed seats, shared configs and onboarding"]},
+  {area:"Tooling", q:"Do your repos tell agents how to work in them (CLAUDE.md, rules files)?", a:["No","In one or two repos","In most active repos","Yes, with a shared template we keep updated"]},
+  {area:"Code quality", q:"How is AI written code reviewed before it merges?", a:["Same as anything, if at all","Reviewers look a bit harder","Clear review rules for AI changes","Rules plus CI checks that catch common agent mistakes"]},
+  {area:"Code quality", q:"How good is your automated test coverage on core services?", a:["Thin or unreliable","Patchy","Solid on the main paths","Strong, fast, and agents run it before opening PRs"]},
+  {area:"Security", q:"Is there a policy on what code and data can go to AI tools?", a:["No policy","Informal guidance","Written policy most people know","Policy enforced in tooling, with audit logs"]},
+  {area:"Security", q:"What can agents do without a human approving it?", a:["We haven't thought about it","Anything the engineer can do","Read freely, writes need approval","Scoped permissions per repo and environment"]},
+  {area:"Skills", q:"How confident is the team at directing agents well?", a:["Mostly sceptical or new","A few power users","Most use them weekly","Shared playbooks, and seniors coach others"]},
+  {area:"Measurement", q:"Do you measure what AI changes in delivery?", a:["No","Gut feel and anecdotes","We track a couple of metrics","Before and after on cycle time, quality and cost"]}
+];
+
+// Advice for each area, used when that area scores lowest.
+const ADVICE = {
+  "Strategy":"<b>Name an owner and pick two pilot areas.</b> Give them a goal for the next 60 days, like cutting review time on one service.",
+  "Tooling":"<b>Standardise access and add a CLAUDE.md to your top repos.</b> One shared template saves every engineer from writing their own rules.",
+  "Code quality":"<b>Write three review rules for AI changes and add a CI check.</b> Start with the mistakes you already see: new helpers instead of existing ones, tests that test nothing.",
+  "Security":"<b>Write a one page policy on what can be shared, and scope agent permissions.</b> Reads can be open; writes to prod config should need a human.",
+  "Skills":"<b>Run a weekly 30 minute session where power users share real prompts and failures.</b> Habits spread faster than training decks.",
+  "Measurement":"<b>Pick two numbers, like PR cycle time and change failure rate, and record them now.</b> Without a baseline you can't show the gain."
+};
+
+const TIERS = [
+  {min:0,  name:"Exploring", note:"AI use is happening, but without a plan around it. Small, deliberate steps will pay off quickly."},
+  {min:35, name:"Piloting",  note:"You have the start of a system. The gap now is consistency across teams."},
+  {min:60, name:"Scaling",   note:"Most of the basics are in place. Focus on safety and on proving the gains."},
+  {min:85, name:"AI native", note:"You are ahead of most teams. Keep measuring, and share what works."}
+];
+
+const answers = new Array(QUESTIONS.length).fill(null);
+let current = 0;
+let busy = false; // stops a double click from skipping a question
+const app = document.getElementById("app");
+const bar = document.getElementById("bar");
+
+function showQuestion(){
+  busy = false;
+  const item = QUESTIONS[current];
+  bar.style.width = (current / QUESTIONS.length * 100) + "%";
+  app.innerHTML = `
+    <p class="step" aria-live="polite">Question <b>${current + 1}</b> of ${QUESTIONS.length} · ${item.area}</p>
+    <p class="q">${item.q}</p>
+    <div class="opts">
+      ${item.a.map((text, i) => `<button class="opt${answers[current] === i ? " picked" : ""}" aria-pressed="${answers[current] === i}" data-i="${i}">${text}</button>`).join("")}
+    </div>
+    <div class="row">
+      <button class="link" id="back" ${current === 0 ? "disabled" : ""}>← Back</button>
+      <span class="hint">Tip: press 1 to 4</span>
+    </div>`;
+  app.querySelectorAll(".opt").forEach(b => b.onclick = () => pick(+b.dataset.i));
+  document.getElementById("back").onclick = () => { current--; showQuestion(); };
+  app.querySelector(".opt").focus({preventScroll:true});
+}
+
+function pick(i){
+  if (busy) return;
+  busy = true;
+  answers[current] = i;
+  app.querySelectorAll(".opt")[i].classList.add("picked");
+  // Short pause so the person sees their choice register before moving on.
+  setTimeout(() => {
+    if (current < QUESTIONS.length - 1) { current++; showQuestion(); }
+    else showResult();
+  }, 180);
+}
+
+function showResult(){
+  bar.style.width = "100%";
+  const total = answers.reduce((s, v) => s + v, 0);
+  const percent = Math.round(total / (QUESTIONS.length * 3) * 100);
+  const tier = [...TIERS].reverse().find(t => percent >= t.min);
+
+  // Average score per area, as a percentage.
+  const areas = {};
+  QUESTIONS.forEach((item, i) => {
+    areas[item.area] = areas[item.area] || {sum:0, max:0};
+    areas[item.area].sum += answers[i];
+    areas[item.area].max += 3;
+  });
+  const ranked = Object.entries(areas)
+    .map(([name, v]) => ({name, pct: Math.round(v.sum / v.max * 100)}))
+    .sort((x, y) => x.pct - y.pct);
+
+  app.innerHTML = `
+    <p class="step" id="res" tabindex="-1">Your result</p>
+    <div class="score"><strong>${percent}</strong><span>/ 100</span></div>
+    <p class="tier">${tier.name}</p>
+    <p class="hint" style="font-size:15px">${tier.note}</p>
+    <div class="meter">
+      ${ranked.map(a => `<div>${a.name}<em><i style="width:${a.pct}%"></i></em>${a.pct}</div>`).join("")}
+    </div>
+    <h3>Your next three steps</h3>
+    <ol class="next">${ranked.slice(0, 3).map(a => `<li>${ADVICE[a.name]}</li>`).join("")}</ol>
+    <div class="cta">
+      <a class="btn" href="https://ctaio.dev/newsletter/">Get the weekly playbook</a>
+      <button class="btn ghost" id="again">Retake</button>
+      <p class="small">Every Wednesday: AI strategy and what is working for other tech leaders.</p>
+    </div>`;
+  document.getElementById("res").focus();
+  document.getElementById("again").onclick = () => { answers.fill(null); current = 0; showQuestion(); };
+}
+
+// Keys 1 to 4 pick an answer, so the quiz works without a mouse.
+document.addEventListener("keydown", e => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return; // leave browser shortcuts alone
+  if (!app.querySelector(".opts")) return;
+  const n = parseInt(e.key, 10);
+  if (n >= 1 && n <= 4) pick(n - 1);
+});
+
+showQuestion();
+</script>
+</body>
+</html>
