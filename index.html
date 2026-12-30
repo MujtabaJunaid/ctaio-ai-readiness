@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AI Readiness Scorecard for CTOs | CTAIO Labs</title>
-<meta name="description" content="Ten questions, two minutes. Find out how ready your engineering org is for AI coding agents, and get three next steps based on your weakest areas.">
+<meta name="description" content="Ten research based questions, two minutes. Find out how ready your engineering org is for AI coding agents, and get three next steps based on your weakest areas.">
 <meta property="og:title" content="AI Readiness Scorecard for CTOs">
 <meta property="og:description" content="Ten questions, two minutes. See how ready your engineering org is for AI coding agents.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -111,7 +111,7 @@
       <h1>Is your engineering org <span>ready</span> for AI agents?</h1>
       <p class="lead">Ten questions, about two minutes. You get a score, a breakdown by area, and three next steps based on where you are weakest.</p>
       <ul class="facts">
-        <li>Covers strategy, tooling, code quality, security, skills and measurement</li>
+        <li>Built on Google's DORA AI Capabilities Model and research on developer trust at GitHub and Microsoft</li>
         <li>No sign-up needed. Nothing you answer leaves your browser</li>
         <li>Answer for how your team works today, not the plan</li>
       </ul>
@@ -125,32 +125,36 @@
 </main>
 
 <footer>
-  <div class="wrap">A CTAIO Labs prototype. Scores are a self check, not a benchmark.</div>
+  <div class="wrap">A CTAIO Labs prototype. Scores are a self check, not a benchmark. Based on the <a href="https://dora.dev/ai/capabilities-model/" style="color:var(--amber)">DORA AI Capabilities Model</a> (2025) and <a href="https://arxiv.org/abs/2505.17418" style="color:var(--amber)">Choudhuri et al. (2025)</a>.</div>
 </footer>
 
 <script>
 // Each question belongs to one area. Answers score 0 to 3.
+// Questions are based on two studies:
+// 1. DORA AI Capabilities Model (Google, 2025): seven capabilities that decide whether AI helps or hurts a team.
+// 2. Choudhuri et al., "What Needs Attention? Prioritizing Drivers of Developers' Trust and Adoption of
+//    Generative AI" (arXiv:2505.17418): trust depends on output quality and staying on task, and adoption
+//    depends on risk tolerance, motivation and confidence, which differ from engineer to engineer.
 const QUESTIONS = [
-  {area:"Strategy", q:"Who owns AI adoption in engineering?", a:["Nobody yet","Individual engineers try things","A named lead with a loose plan","An owner with goals, budget and a review cadence"]},
-  {area:"Strategy", q:"Do you know which work AI agents should take on first?", a:["Not really","We have ideas","We picked a few areas to pilot","We have a ranked list with expected gains"]},
-  {area:"Tooling", q:"How do engineers get access to coding agents like Claude Code or Cursor?", a:["They don't, or use personal accounts","Some have seats, ad hoc","Company seats for most of the team","Managed seats, shared configs and onboarding"]},
-  {area:"Tooling", q:"Do your repos tell agents how to work in them (CLAUDE.md, rules files)?", a:["No","In one or two repos","In most active repos","Yes, with a shared template we keep updated"]},
-  {area:"Code quality", q:"How is AI written code reviewed before it merges?", a:["Same as anything, if at all","Reviewers look a bit harder","Clear review rules for AI changes","Rules plus CI checks that catch common agent mistakes"]},
-  {area:"Code quality", q:"How good is your automated test coverage on core services?", a:["Thin or unreliable","Patchy","Solid on the main paths","Strong, fast, and agents run it before opening PRs"]},
-  {area:"Security", q:"Is there a policy on what code and data can go to AI tools?", a:["No policy","Informal guidance","Written policy most people know","Policy enforced in tooling, with audit logs"]},
-  {area:"Security", q:"What can agents do without a human approving it?", a:["We haven't thought about it","Anything the engineer can do","Read freely, writes need approval","Scoped permissions per repo and environment"]},
-  {area:"Skills", q:"How confident is the team at directing agents well?", a:["Mostly sceptical or new","A few power users","Most use them weekly","Shared playbooks, and seniors coach others"]},
-  {area:"Measurement", q:"Do you measure what AI changes in delivery?", a:["No","Gut feel and anecdotes","We track a couple of metrics","Before and after on cycle time, quality and cost"]}
+  {area:"AI stance", q:"Do your engineers know how they're allowed to use AI, and which tools?", a:["No, everyone guesses","Some informal guidance","A written policy most people know","Clear policy and approved tools, revisited regularly"]},
+  {area:"AI stance", q:"How does leadership treat experimenting with AI?", a:["Discouraged or ignored","Allowed, on people's own time","Encouraged, with some time set aside","Funded, with time, budget and no blame for failed tries"]},
+  {area:"Data and context", q:"How clean and findable is your internal knowledge (docs, decisions, runbooks)?", a:["Scattered or outdated","Some of it, hard to find","Mostly current and in one place","Current, owned and easy to search"]},
+  {area:"Data and context", q:"Can AI tools safely see the context they need (code, docs, tickets)?", a:["No access at all","Copy and paste only","Connected to the code and some docs","Connected to code, docs and tickets, with access controls"]},
+  {area:"Delivery habits", q:"How often do teams commit, and how easily can they roll back?", a:["Rarely, and rollback is painful","Daily, rollback is manual","Often, with simple rollback","Small commits and one step rollback everywhere"]},
+  {area:"Delivery habits", q:"How big are changes when AI helps write them?", a:["Large PRs nobody can review","Mixed, often large","Mostly small and focused","Small by rule, one idea per PR"]},
+  {area:"Platform and focus", q:"Is there a shared platform (CI, environments, guardrails) every team builds on?", a:["Each team does its own thing","Some shared pieces","A shared platform most teams use","A good platform that also gives agents safe defaults"]},
+  {area:"Platform and focus", q:"How do you judge AI work?", a:["By lines or PRs produced","Gut feel","By delivery metrics","By what changed for users, plus delivery and quality"]},
+  {area:"Trust and people", q:"How do engineers check AI output before relying on it?", a:["They mostly accept it","They skim it","Tests and review for anything important","Checks scaled to risk, and known failure patterns are shared"]},
+  {area:"Trust and people", q:"How do you support engineers who feel differently about AI, from sceptics to enthusiasts?", a:["We don't","Enthusiasts are left to it","Some pairing and shared tips","Shared playbooks, pairing, and room to adopt at their own pace"]}
 ];
 
 // Advice for each area, used when that area scores lowest.
 const ADVICE = {
-  "Strategy":"<b>Name an owner and pick two pilot areas.</b> Give them a goal for the next 60 days, like cutting review time on one service.",
-  "Tooling":"<b>Standardise access and add a CLAUDE.md to your top repos.</b> One shared template saves every engineer from writing their own rules.",
-  "Code quality":"<b>Write three review rules for AI changes and add a CI check.</b> Start with the mistakes you already see: new helpers instead of existing ones, tests that test nothing.",
-  "Security":"<b>Write a one page policy on what can be shared, and scope agent permissions.</b> Reads can be open; writes to prod config should need a human.",
-  "Skills":"<b>Run a weekly 30 minute session where power users share real prompts and failures.</b> Habits spread faster than training decks.",
-  "Measurement":"<b>Pick two numbers, like PR cycle time and change failure rate, and record them now.</b> Without a baseline you can't show the gain."
+  "AI stance":"<b>Write down your AI stance: what's allowed, which tools, and that trying things is welcome.</b> DORA found a clear stance amplifies AI's benefits and reduces friction.",
+  "Data and context":"<b>Clean up one knowledge source and connect it to your AI tools safely.</b> DORA found healthy, AI-accessible internal data is one of the biggest multipliers.",
+  "Delivery habits":"<b>Set a small PR rule for AI changes and make rollback one step.</b> DORA links small batches and strong version control to getting AI's speed without the instability.",
+  "Platform and focus":"<b>Give agents safe defaults through your shared platform, and judge AI work by user outcomes, not output.</b> DORA ties both to AI improving team performance.",
+  "Trust and people":"<b>Share known AI failure patterns and pair sceptics with power users.</b> Research at GitHub and Microsoft shows trust grows with visible output quality, and adoption depends on risk tolerance and confidence, which vary by person."
 };
 
 const TIERS = [

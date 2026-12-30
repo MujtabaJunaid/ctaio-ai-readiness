@@ -55,6 +55,24 @@ What it found in v1, and what I did:
 5. **The buttons claimed to be radio buttons** but didn't support arrow keys. Fixed: they're plain buttons that say whether they're selected.
 6. **On mobile the Subscribe button was hidden,** and touch users saw a keyboard tip. Fixed both.
 
-## v3: the version that shipped
+## v3: review fixes shipped
 
-v1 plus fixes 1, 2, 4, 5 and 6 above. It's live on GitHub Pages from this repo.
+v1 plus fixes 1, 2, 4, 5 and 6 above, deployed to GitHub Pages.
+
+## v4: questions rebuilt on research (the version that's live now)
+
+My prompt:
+
+> Search for research on the psychology of engineers and find a research paper. Design the questions based on that research.
+
+What I used:
+- **DORA AI Capabilities Model (Google, 2025):** from a survey of about 5,000 technology professionals, seven capabilities that decide whether AI helps or hurts a team: a clear AI stance, healthy data, AI-accessible internal data, strong version control, small batches, a user-centric focus and quality internal platforms. https://dora.dev/ai/capabilities-model/
+- **Choudhuri et al., "What Needs Attention? Prioritizing Drivers of Developers' Trust and Adoption of Generative AI" (arXiv:2505.17418):** a survey of 238 developers at GitHub and Microsoft. Trust depends on output quality and on the tool staying on task, and adoption depends on each person's risk tolerance, motivation and confidence.
+
+What changed:
+- The 10 questions now map to those findings, two per area: AI stance, data and context, delivery habits, platform and focus, trust and people.
+- The old "security" and "measurement" areas were folded in where the research puts them (access controls under data, outcomes under focus).
+- Each next step now says which finding it comes from.
+- The footer links both sources.
+
+I kept the same scoring, layout and review fixes, so only the content changed.
