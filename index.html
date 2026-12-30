@@ -4,9 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AI Readiness Scorecard for CTOs | CTAIO Labs</title>
-<meta name="description" content="Ten research based questions, two minutes. Find out how ready your engineering org is for AI coding agents, and get three next steps based on your weakest areas.">
+<meta name="description" content="Ten research based questions, two minutes. Find out how ready your engineering org is for AI coding agents, and get a 90 day plan based on your weakest areas.">
 <meta property="og:title" content="AI Readiness Scorecard for CTOs">
 <meta property="og:description" content="Ten questions, two minutes. See how ready your engineering org is for AI coding agents.">
+<meta property="og:url" content="https://mujtabajunaid.github.io/ctaio-ai-readiness/">
+<meta property="og:type" content="website">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,900&family=Public+Sans:wght@400;600;700&display=swap" rel="stylesheet">
@@ -79,7 +81,32 @@
   .cta{border-top:1px solid var(--line);margin-top:22px;padding-top:20px;display:flex;gap:12px;flex-wrap:wrap;align-items:center}
   .small{color:var(--muted);font-size:13px;width:100%}
 
+  .tools{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+  .tools .btn{font-size:14px;padding:9px 14px}
+  .note{color:var(--muted);font-size:13px;min-height:1em;margin-top:8px}
+  details{border-top:1px solid var(--line);margin-top:22px;padding-top:16px}
+  summary{cursor:pointer;font-weight:700;font-size:15px}
+  summary:focus-visible,.btn:focus-visible,.link:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+  details label{display:block;color:var(--muted);font-size:14px;margin:12px 0 6px}
+  textarea{width:100%;min-height:96px;background:var(--bg);color:#fff;border:1px solid var(--line);border-radius:8px;padding:10px;font:inherit;font-size:13px}
+  .team{margin-top:14px;font-size:14px;color:var(--muted)}
+  .team table{width:100%;border-collapse:collapse;margin-top:8px}
+  .team th,.team td{text-align:left;padding:6px 4px;border-bottom:1px solid var(--line)}
+  .team th{color:#fff;font-weight:600}
+  .flag{color:var(--amber);font-weight:700}
+  footer a{color:var(--amber);text-decoration:underline}
+
   @media (hover:none){.hint{display:none}}
+  /* Print / save as PDF: just the result on white paper */
+  @media print{
+    header,footer,.hero>div:first-child,.bar,.cta,.tools,details,.note{display:none!important}
+    body,.card{background:#fff;color:#000;border:0}
+    .hero{display:block;padding:0}
+    .meter div,ol.next,.hint,.step,.score span{color:#000!important}
+    ol.next b{color:#000}
+    .score strong{color:#000}
+    .meter em{background:#ddd}.meter em i{background:#000}
+  }
   footer{border-top:1px solid var(--line);margin-top:24px;padding:22px 0;color:var(--muted);font-size:13px}
 
   @media (max-width:860px){
@@ -109,10 +136,10 @@
     <div>
       <p class="eyebrow">CTAIO Labs · Scorecard</p>
       <h1>Is your engineering org <span>ready</span> for AI agents?</h1>
-      <p class="lead">Ten questions, about two minutes. You get a score, a breakdown by area, and three next steps based on where you are weakest.</p>
+      <p class="lead">Ten questions, about two minutes. You get a score, a breakdown by area, and a 90 day plan based on where you are weakest. Then compare with your team.</p>
       <ul class="facts">
         <li>Built on Google's DORA AI Capabilities Model and research on developer trust at GitHub and Microsoft</li>
-        <li>No sign-up needed. Nothing you answer leaves your browser</li>
+        <li>No sign-up needed. Nothing is stored. Your answers leave your browser only if you share your link</li>
         <li>Answer for how your team works today, not the plan</li>
       </ul>
     </div>
@@ -125,7 +152,7 @@
 </main>
 
 <footer>
-  <div class="wrap">A CTAIO Labs prototype. Scores are a self check, not a benchmark. Based on the <a href="https://dora.dev/ai/capabilities-model/" style="color:var(--amber)">DORA AI Capabilities Model</a> (2025) and <a href="https://arxiv.org/abs/2505.17418" style="color:var(--amber)">Choudhuri et al. (2025)</a>.</div>
+  <div class="wrap">A CTAIO Labs prototype. Scores are a self check, not a benchmark. Based on the <a href="https://dora.dev/ai/capabilities-model/">DORA AI Capabilities Model</a> (2025) and <a href="https://arxiv.org/abs/2505.17418">Choudhuri et al. (2025)</a>.</div>
 </footer>
 
 <script>
@@ -164,11 +191,60 @@ const TIERS = [
   {min:85, name:"AI native", note:"You are ahead of most teams. Keep measuring, and share what works."}
 ];
 
+const VERSION = "4"; // bump this if the questions change, so old share links are ignored
 const answers = new Array(QUESTIONS.length).fill(null);
 let current = 0;
-let busy = false; // stops a double click from skipping a question
+let role = null;   // "c" for a leader, "e" for an engineer. Doesn't change the score, only team mode uses it.
+let busy = false;  // stops a double click from skipping a question
+let timer = null;  // the short pause after a pick, cleared on Back so it can't fire twice
 const app = document.getElementById("app");
 const bar = document.getElementById("bar");
+const ROLE_NAME = {c:"Leader", e:"Engineer"};
+
+// Results live in the link after the # (e.g. #v=4&r=0123012301&by=c).
+// The part after # never reaches the server, so nothing is stored or tracked, and there's no database to run.
+function parseLink(text){
+  try{
+    const hash = text.includes("#") ? text.slice(text.indexOf("#") + 1) : text;
+    const p = new URLSearchParams(hash);
+    const r = p.get("r") || "";
+    if (p.get("v") !== VERSION || !/^[0-3]{10}$/.test(r)) return null;
+    const by = p.get("by");
+    return {answers: [...r].map(Number), role: by === "c" || by === "e" ? by : null};
+  }catch(err){ return null; }
+}
+function shareLink(){
+  const base = location.origin + location.pathname;
+  return base + "#v=" + VERSION + "&r=" + answers.join("") + (role ? "&by=" + role : "");
+}
+
+// Score per area, as a percentage, for any set of 10 answers.
+function areaScores(set){
+  const areas = {};
+  QUESTIONS.forEach((item, i) => {
+    areas[item.area] = areas[item.area] || {sum:0, max:0};
+    areas[item.area].sum += set[i];
+    areas[item.area].max += 3;
+  });
+  const out = {};
+  for (const [name, v] of Object.entries(areas)) out[name] = Math.round(v.sum / v.max * 100);
+  return out;
+}
+
+function showRole(){
+  bar.style.width = "0%";
+  app.innerHTML = `
+    <p class="step" id="rolelabel">Before you start · Who's answering?</p>
+    <p class="q">Are you answering as a leader or as an engineer?</p>
+    <div class="opts" role="group" aria-labelledby="rolelabel">
+      <button class="opt" data-r="c">Leader (CTO, VP, head of engineering)</button>
+      <button class="opt" data-r="e">Engineer (hands on with the code)</button>
+    </div>
+    <div class="row"><span></span><span class="hint">Tip: press 1 or 2</span></div>`;
+  app.querySelectorAll(".opt").forEach(b => b.onclick = () => pickRole(b.dataset.r));
+  app.querySelector(".opt").focus({preventScroll:true});
+}
+function pickRole(r){ role = r; current = 0; showQuestion(); }
 
 function showQuestion(){
   busy = false;
@@ -176,16 +252,19 @@ function showQuestion(){
   bar.style.width = (current / QUESTIONS.length * 100) + "%";
   app.innerHTML = `
     <p class="step" aria-live="polite">Question <b>${current + 1}</b> of ${QUESTIONS.length} · ${item.area}</p>
-    <p class="q">${item.q}</p>
-    <div class="opts">
+    <p class="q" id="qtext">${item.q}</p>
+    <div class="opts" role="group" aria-labelledby="qtext">
       ${item.a.map((text, i) => `<button class="opt${answers[current] === i ? " picked" : ""}" aria-pressed="${answers[current] === i}" data-i="${i}">${text}</button>`).join("")}
     </div>
     <div class="row">
-      <button class="link" id="back" ${current === 0 ? "disabled" : ""}>← Back</button>
+      <button class="link" id="back">← Back</button>
       <span class="hint">Tip: press 1 to 4</span>
     </div>`;
   app.querySelectorAll(".opt").forEach(b => b.onclick = () => pick(+b.dataset.i));
-  document.getElementById("back").onclick = () => { current--; showQuestion(); };
+  document.getElementById("back").onclick = () => {
+    clearTimeout(timer);
+    if (current === 0) showRole(); else { current--; showQuestion(); }
+  };
   app.querySelector(".opt").focus({preventScroll:true});
 }
 
@@ -195,7 +274,7 @@ function pick(i){
   answers[current] = i;
   app.querySelectorAll(".opt")[i].classList.add("picked");
   // Short pause so the person sees their choice register before moving on.
-  setTimeout(() => {
+  timer = setTimeout(() => {
     if (current < QUESTIONS.length - 1) { current++; showQuestion(); }
     else showResult();
   }, 180);
@@ -206,46 +285,138 @@ function showResult(){
   const total = answers.reduce((s, v) => s + v, 0);
   const percent = Math.round(total / (QUESTIONS.length * 3) * 100);
   const tier = [...TIERS].reverse().find(t => percent >= t.min);
-
-  // Average score per area, as a percentage.
-  const areas = {};
-  QUESTIONS.forEach((item, i) => {
-    areas[item.area] = areas[item.area] || {sum:0, max:0};
-    areas[item.area].sum += answers[i];
-    areas[item.area].max += 3;
-  });
-  const ranked = Object.entries(areas)
-    .map(([name, v]) => ({name, pct: Math.round(v.sum / v.max * 100)}))
-    .sort((x, y) => x.pct - y.pct);
+  const ranked = Object.entries(areaScores(answers)).map(([name, pct]) => ({name, pct})).sort((x, y) => x.pct - y.pct);
+  const link = shareLink();
+  history.replaceState(null, "", link);
+  const plan = [
+    {when:"Days 1 to 30", text:ADVICE[ranked[0].name]},
+    {when:"Days 31 to 60", text:ADVICE[ranked[1].name]},
+    {when:"Days 61 to 90", text:ADVICE[ranked[2].name] + " Then have your team take this and compare below."}
+  ];
 
   app.innerHTML = `
-    <p class="step" id="res" tabindex="-1">Your result</p>
+    <p class="step" id="res" tabindex="-1">Your result${role ? " · answered as " + ROLE_NAME[role].toLowerCase() : ""}</p>
     <div class="score"><strong>${percent}</strong><span>/ 100</span></div>
     <p class="tier">${tier.name}</p>
     <p class="hint" style="font-size:15px">${tier.note}</p>
     <div class="meter">
       ${ranked.map(a => `<div>${a.name}<em><i style="width:${a.pct}%"></i></em>${a.pct}</div>`).join("")}
     </div>
-    <h3>Your next three steps</h3>
-    <ol class="next">${ranked.slice(0, 3).map(a => `<li>${ADVICE[a.name]}</li>`).join("")}</ol>
+    <h3>Your 90 day plan</h3>
+    <ol class="next">${plan.map(p => `<li><b>${p.when}:</b> ${p.text}</li>`).join("")}</ol>
+    <div class="tools">
+      <button class="btn ghost" id="copylink">Copy link to my result</button>
+      <button class="btn ghost" id="copyplan">Copy plan</button>
+      <button class="btn ghost" id="print">Print / save as PDF</button>
+    </div>
+    <p class="note" id="copied" aria-live="polite"></p>
     <div class="cta">
       <a class="btn" href="https://ctaio.dev/newsletter/">Get the weekly playbook</a>
       <button class="btn ghost" id="again">Retake</button>
-      <p class="small">Every Wednesday: AI strategy and what is working for other tech leaders.</p>
-    </div>`;
+      <p class="small">Every Wednesday: AI strategy and what is working for other tech leaders. No email needed for your plan.</p>
+    </div>
+    <details>
+      <summary>Compare with your team</summary>
+      <p class="hint" style="margin-top:10px">One person's view is biased, so ask your team to take it and send you their result links. Paste them here, one per line. Your own link is already in.</p>
+      <label for="links">Result links</label>
+      <textarea id="links"></textarea>
+      <button class="btn ghost" id="compare" style="margin-top:10px">Compare</button>
+      <div class="team" id="team" aria-live="polite"></div>
+    </details>`;
+
+  document.getElementById("links").value = link + "\n";
   document.getElementById("res").focus();
-  document.getElementById("again").onclick = () => { answers.fill(null); current = 0; showQuestion(); };
+  document.getElementById("again").onclick = () => {
+    answers.fill(null); current = 0; role = null;
+    history.replaceState(null, "", location.pathname);
+    showRole();
+  };
+  document.getElementById("copylink").onclick = () => copy(link, "Link copied. Anyone with it sees this result.");
+  document.getElementById("copyplan").onclick = () => {
+    const tmp = document.createElement("div");
+    const lines = plan.map(p => { tmp.innerHTML = p.text; return p.when + ": " + tmp.textContent; });
+    copy(`AI Readiness Scorecard: ${percent}/100 (${tier.name})\n\n${lines.join("\n\n")}\n\nResult: ${link}`, "Plan copied.");
+  };
+  document.getElementById("print").onclick = () => window.print();
+  document.getElementById("compare").onclick = compareTeam;
 }
 
-// Keys 1 to 4 pick an answer, so the quiz works without a mouse.
+function copy(text, msg){
+  const note = document.getElementById("copied");
+  const done = () => { note.textContent = msg; };
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard.writeText(text).then(done, () => fallback(text, note));
+  } else fallback(text, note);
+}
+function fallback(text, note){
+  // No clipboard access: show the text in a box the person can select and copy themselves.
+  note.textContent = "Copy this yourself:";
+  const box = document.createElement("textarea");
+  box.readOnly = true; box.value = text; box.style.marginTop = "6px";
+  note.appendChild(box); box.select();
+}
+
+// Team mode: averages and spread across everyone's links. Built with textContent only, so pasted text can't inject HTML.
+function compareTeam(){
+  const out = document.getElementById("team");
+  out.textContent = "";
+  const lines = document.getElementById("links").value.split("\n").map(l => l.trim()).filter(Boolean);
+  const seen = new Set(); const people = []; let skipped = 0;
+  for (const line of lines){
+    const r = parseLink(line);
+    if (!r) { skipped++; continue; }
+    const key = r.answers.join("") + (r.role || "");
+    if (seen.has(key)) { skipped++; continue; }
+    seen.add(key); people.push(r);
+  }
+  const say = text => { const p = document.createElement("p"); p.textContent = text; out.appendChild(p); return p; };
+  if (people.length < 2){
+    say(`Found ${people.length} valid link${people.length === 1 ? "" : "s"}. Paste at least 2 to compare.` + (skipped ? ` ${skipped} line${skipped === 1 ? " was" : "s were"} skipped.` : ""));
+    return;
+  }
+  const scores = people.map(p => ({role: p.role, s: areaScores(p.answers)}));
+  const leaders = scores.filter(x => x.role === "c"), engineers = scores.filter(x => x.role === "e");
+  const both = leaders.length && engineers.length;
+  const avg = (list, area) => Math.round(list.reduce((t, x) => t + x.s[area], 0) / list.length);
+
+  say(`${people.length} used, ${skipped} skipped. These are your team's answers, not an industry benchmark.`);
+  const table = document.createElement("table");
+  const head = ["Area", "Average", "Range"].concat(both ? ["Leaders", "Engineers"] : []);
+  const tr = table.insertRow();
+  head.forEach(h => { const th = document.createElement("th"); th.textContent = h; tr.appendChild(th); });
+  for (const area of Object.keys(scores[0].s)){
+    const vals = scores.map(x => x.s[area]);
+    const lo = Math.min(...vals), hi = Math.max(...vals);
+    const row = table.insertRow();
+    row.insertCell().textContent = area;
+    row.insertCell().textContent = avg(scores, area);
+    const range = row.insertCell(); range.textContent = lo + " to " + hi;
+    if (hi - lo >= 50) { const f = document.createElement("span"); f.className = "flag"; f.textContent = " team disagrees"; range.appendChild(f); }
+    if (both){
+      const l = avg(leaders, area), e = avg(engineers, area);
+      row.insertCell().textContent = l;
+      const ec = row.insertCell(); ec.textContent = e;
+      if (Math.abs(l - e) >= 25) { const f = document.createElement("span"); f.className = "flag"; f.textContent = " gap"; ec.appendChild(f); }
+    }
+  }
+  out.appendChild(table);
+  if (both) say("A gap means leaders and engineers see this area differently. That's usually the first conversation to have.");
+}
+
+// Keys pick an answer, so the quiz works without a mouse. Typing in a text box is left alone.
 document.addEventListener("keydown", e => {
   if (e.metaKey || e.ctrlKey || e.altKey) return; // leave browser shortcuts alone
-  if (!app.querySelector(".opts")) return;
+  if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
   const n = parseInt(e.key, 10);
+  if (app.querySelector("[data-r]")) { if (n === 1) pickRole("c"); if (n === 2) pickRole("e"); return; }
+  if (!app.querySelector("[data-i]")) return;
   if (n >= 1 && n <= 4) pick(n - 1);
 });
 
-showQuestion();
+// A shared link opens straight on the result. Anything invalid just starts the quiz.
+const shared = parseLink(location.hash);
+if (shared) { shared.answers.forEach((v, i) => answers[i] = v); role = shared.role; showResult(); }
+else showRole();
 </script>
 </body>
 </html>

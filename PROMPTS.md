@@ -59,7 +59,7 @@ What it found in v1, and what I did:
 
 v1 plus fixes 1, 2, 4, 5 and 6 above, deployed to GitHub Pages.
 
-## v4: questions rebuilt on research (the version that's live now)
+## v4: questions rebuilt on research
 
 My prompt:
 
@@ -76,3 +76,44 @@ What changed:
 - The footer links both sources.
 
 I kept the same scoring, layout and review fixes, so only the content changed.
+
+## v5: learning from competitors (the version that's live now)
+
+My prompt:
+
+> Keep making improvements by talking to your senior engineer, and make sure those improvements learn from the competitors.
+
+What I gave the senior engineer about the competitors:
+- **Pluralsight AI Ready:** 12 questions and a score, then a pitch for paid upskilling.
+- **developertoolkit.ai CTO Scorecard:** 25 questions, with the 30/60/90 day plan locked behind an email form, and a separate quiz for developers.
+- **RaftLabs:** 10 questions and no signup. They point out that CTOs over rate infrastructure, so one person's score is biased.
+- **DORA Quick Check:** compares you with industry benchmarks, but only on delivery speed, not AI.
+
+Its build prompts:
+
+> **P4:** Add a share link `#v=4&r=0123012301&by=c` (answers 0 to 3 in order, role, question set version). Use the hash, not a query string, so nothing reaches the server. Add a Copy link button with a fallback box. A valid hash opens straight on the result; an invalid one starts the quiz.
+
+> **P5:** Replace the three steps with a 90 day plan: days 1 to 30 for the weakest area, 31 to 60 for the second, 61 to 90 for the third, then retake with the team. Add Copy plan and Print / save as PDF with a clean print style. Keep the newsletter button next to it. No email wall.
+
+> **P6:** Add a "Compare with your team" section where you paste result links, one per line. Check each link strictly and drop duplicates. Show each area's average and range, and flag "team disagrees" at 50 points or more. Use textContent only, never innerHTML, for pasted text. Label it as your team, not an industry benchmark.
+
+> **P7:** Ask "Who's answering? Leader or engineer" first. It doesn't change the score. In team mode, compare leaders with engineers for each area and flag gaps of 25 points or more.
+
+> **P8 (check):** Try broken links (9 or 11 digits, a 4, letters, `<script>`, an old version), 0 or 1 valid team links, duplicates, typing digits in the text box, keyboard only, and 375px wide.
+
+Bugs it found in v4, and what I did:
+
+1. **Back during the 180ms pause** could still let the old timer fire and skip a question. Fixed: Back now clears the timer.
+2. **Screen readers heard the option but not the question.** Fixed: the options are a group labelled by the question.
+3. **White on amber contrast.** Still not changed, to match the live site. Same reasoning as v2.
+4. **The number keys would fire while typing in the team box.** Fixed: keys are ignored inside text boxes.
+5. **No og:url**, so shared links previewed badly. Added.
+6. **Footer links differed only by colour.** They're underlined now.
+
+My deliberate choice: **no database.** The senior engineer's version still needs nothing on a server. Results live in the link itself, and team mode compares the links in your browser. That means no hosting cost, no personal data and nothing to secure. I'd only add a database if a team wanted results collected for them automatically.
+
+What we learned from competitors, and what we kept:
+- **We give the plan away free**, where developertoolkit asks for an email. The newsletter button sits next to it instead.
+- **We compare you honestly with your own team**, not with made-up industry numbers.
+- **One quiz with a role question**, not two separate quizzes.
+- **Still 2 minutes, still no signup.**
